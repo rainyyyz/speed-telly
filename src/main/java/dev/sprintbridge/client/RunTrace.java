@@ -115,4 +115,23 @@ final class RunTrace {
         }
         SpeedTellyMod.LOG.info("[run] stopped: no usable block stack, switcher={} placed={} hotbar={}", switcher, placed, bar);
     }
+
+    /** At the opener takeoff: what already occupies the cells the flat will fill. */
+    static void flatCells(dev.sprintbridge.client.compat.ClientWorld world, BlockPos ledge,
+                          dev.sprintbridge.client.compat.Direction outward) {
+        if (!ENABLED) return;
+        StringBuilder out = new StringBuilder();
+        for (int i = 0; i <= 5; i++) {
+            BlockPos cell = ledge.offset(outward, i);
+            dev.sprintbridge.client.compat.BlockState state = world.getBlockState(cell);
+            out.append(' ').append(i).append('=').append(state.isAir() ? "air"
+                    : String.valueOf(net.minecraft.block.Block.blockRegistry.getNameForObject(state.getBlock())));
+        }
+        SpeedTellyMod.LOG.info("[flat] takeoff ledge={} outward={} cells:{}", ledge, outward, out);
+    }
+
+    /** Every block the run placed, in order. */
+    static void placedBlock(BlockPos pos, int count, String stage, boolean flat) {
+        if (ENABLED) SpeedTellyMod.LOG.info("[flat] placed #{} at {} stage={} flatJump={}", count, pos, stage, flat);
+    }
 }

@@ -738,6 +738,7 @@ public final class SprintBridge {
                 return;
             }
             confirmedLaunch = openingLedge.ledge();
+            RunTrace.flatCells(world, openingLedge.ledge(), openingLedge.outward());
         }
         Stage previous = CYCLE.stage();
         boolean standingOnPlacement = runner.isOnGround()
@@ -2223,6 +2224,7 @@ public final class SprintBridge {
         BlockState after = world.getBlockState(candidate);
         if (!after.equals(beforeUse) && !after.getCollisionShape().isEmpty()) {
             placed.add(candidate);
+            RunTrace.placedBlock(candidate, placed.size(), CYCLE.stage().toString(), flatJump);
             if (openingLedge != null) {
                 openingUseIssue = null;
                 if (placed.size() == FLAT_BLOCKS) lastOpenerResult = "4/4  Placed on client";
