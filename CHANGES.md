@@ -39,3 +39,11 @@ The original Fabric 1.21.11 code is on the `main` branch.
   Classic use after the opening flat now hits its face.
 - Added dev-client traces (`FindTrace`, `RunTrace`), off outside `runDevClient`.
 - Tested in a dev client (creative, superflat): opening 4b flat followed by 50 chained speed tellies.
+
+## 2026-12-06 — rainyyyz (settings screens)
+
+- Ported the settings screen (Right Shift, or the "·" button in Controls) and the preset screen to 1.8.9 GUI
+  classes, with the same options and layout. The Credits button is gone with the credits screen; the
+  "By DanielAtias" heading stays. Labels use the vanilla font, since 1.8.9 cannot load the Nunito TTF.
+- Presets are read with Gson 2.2.4 and rebuilt through the `Settings` constructor, so a missing turn amount
+  still gets its default.

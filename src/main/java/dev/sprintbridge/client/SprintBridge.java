@@ -637,7 +637,9 @@ public final class SprintBridge {
 
     private static void beforePick(MinecraftClient client) {
         while (openSettings != null && openSettings.isPressed()) {
-            // Settings screen is not ported yet.
+            if (client.player() != null && client.isWindowFocused() && client.currentScreen() == null && client.getOverlay() == null) {
+                client.setScreen(new SpeedTellyScreen(null));
+            }
         }
         if (toggleDirection != null) while (toggleDirection.isPressed()) toggleTurnDirection();
         if (classicStyle != null) while (classicStyle.isPressed()) toggleClassicStyle();
