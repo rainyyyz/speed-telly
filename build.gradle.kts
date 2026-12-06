@@ -20,6 +20,8 @@ group = baseGroup
 
 java {
     toolchain.languageVersion.set(JavaLanguageVersion.of(8))
+    // A plain Java 8 JRE (no javac/tools.jar) can't build Forge mods, so pin a full JDK vendor.
+    toolchain.vendor.set(JvmVendorSpec.ADOPTIUM)
 }
 
 loom {
