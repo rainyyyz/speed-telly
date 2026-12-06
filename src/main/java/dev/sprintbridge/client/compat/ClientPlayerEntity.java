@@ -31,9 +31,18 @@ public final class ClientPlayerEntity {
     public float getYaw() { return mc.rotationYaw; }
     public float getPitch() { return mc.rotationPitch; }
 
-    /** Yarn changeLookDirection(dx, dy): 0.15 degrees per unit, positive dy looks down. */
+    /**
+     * Yarn changeLookDirection(dx, dy): 0.15 degrees per unit, positive dy looks down.
+     *
+     * <p>1.8.9 casts the crosshair ray (EntityLivingBase.getLook) along rotationYawHead, which the
+     * player only copies from rotationYaw once per tick, during the world tick. 1.21 casts along the
+     * yaw itself. Keep the head yaw with the yaw so a turn made between ticks is the one the use
+     * and the crosshair see, as in 1.21. This is the value vanilla would copy on the next tick.
+     */
     public void changeLookDirection(double cursorDeltaX, double cursorDeltaY) {
         mc.setAngles((float) cursorDeltaX, (float) -cursorDeltaY);
+        mc.prevRotationYawHead += mc.rotationYaw - mc.rotationYawHead;
+        mc.rotationYawHead = mc.rotationYaw;
     }
 
     /** Same table-based math as the 1.8.9 crosshair ray (Entity.getVectorForRotation). */
@@ -101,11 +110,21 @@ public final class ClientPlayerEntity {
     /**
      * The block under the feet, as Yarn's supportingBlockPos: empty while airborne, otherwise the
      * colliding block below the feet whose center is closest to the player position.
+     *
+     * <p>Like Yarn's updateSupportingBlockPos, when nothing is under the current footprint it looks
+     * again at the footprint before this tick's horizontal movement. Collision resolves Y before X/Z,
+     * so a landing can be supported by a block the feet have already slid past.
      */
     public Optional<BlockPos> supportingBlockPos() {
         if (!mc.onGround) return Optional.empty();
         Box bb = getBoundingBox();
         Box below = new Box(bb.minX, bb.minY - 1.0E-6, bb.minZ, bb.maxX, bb.minY, bb.maxZ);
+        Optional<BlockPos> found = findSupportingBlock(below);
+        if (found.isPresent()) return found;
+        return findSupportingBlock(below.offset(-(mc.posX - mc.prevPosX), 0, -(mc.posZ - mc.prevPosZ)));
+    }
+
+    private Optional<BlockPos> findSupportingBlock(Box below) {
         ClientWorld world = getEntityWorld();
         Vec3d pos = getEntityPos();
         BlockPos best = null;
