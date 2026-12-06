@@ -20,3 +20,13 @@ The original Fabric 1.21.11 code is on the `main` branch.
 - Added `SprintBridge` with the keybindings, preferences and run arming. The bridging logic itself is not ported yet.
 - Added `HookTrace`, a dev-only log of the hook order (`-Dsprintbridge.debugHooks=true`, on in the dev client).
 - Added the `runDevClient` Gradle task, because Loom 0.10's `runClient` fails Gradle 8 task validation.
+
+## 2026-12-06 — rainyyyz (bridging logic)
+
+- Ported the bridging logic: `SprintBridge`, `OpeningLedge`, `LandingPreview`, `SpeedFinish`, `FlatStrokePlanner`,
+  `BridgeAim`, `FlatBridge`, `ClassicRebound`, `BlockStackCycle` and `UseClick`.
+- Added the `dev.sprintbridge.client.compat` layer, which re-creates the 1.21 Yarn types the logic uses on top of
+  1.8.9 (see `docs/PORTING.md`), including a rebuilt `supportingBlockPos` and 1.8.9 collision order.
+- `UseClick` presses the vanilla Use binding through `KeyBinding.setKeyBindState`/`onTick`; the 1.21 Win32
+  message path is not ported.
+- The settings screen is not ported yet; the Right Shift binding does nothing for now.

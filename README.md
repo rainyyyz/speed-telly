@@ -10,7 +10,7 @@ The original Fabric 1.21.11 version is on the `main` branch.
 | Security guardian | aliaggah |
 | Forge 1.8.9 port | rainyyyz |
 
-**Status:** build, core logic, keybindings and game hooks. The bridging itself is not ported yet.
+**Status:** bridging logic ported, not yet tuned in game. The settings screen is not ported yet.
 
 This mod jumps, turns and places blocks for you. Most servers forbid that, so check the rules of the server you play on; using it there can get you banned.
 
