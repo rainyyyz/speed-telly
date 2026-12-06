@@ -1,0 +1,16 @@
+[
+  {
+    "modid": "${modid}",
+    "name": "Speed Telly Mod (Forge 1.8.9 port)",
+    "description": "Hold a key to run a timed sprint, jump and bridge sequence. Unofficial Forge 1.8.9 port of Speed Telly Mod by DanielAtias.",
+    "version": "${version}",
+    "mcversion": "${mcversion}",
+    "url": "https://github.com/rainyyyz/speed-telly",
+    "updateUrl": "",
+    "authorList": ["DanielAtias (original developer)", "rainyyyz (Forge 1.8.9 port)"],
+    "credits": "Original developer: DanielAtias. Playtester: GriGlow. Security guardian: aliaggah. GPL-3.0-only.",
+    "logoFile": "",
+    "screenshots": [],
+    "dependencies": []
+  }
+]
