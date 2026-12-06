@@ -30,3 +30,12 @@ The original Fabric 1.21.11 code is on the `main` branch.
 - `UseClick` presses the vanilla Use binding through `KeyBinding.setKeyBindState`/`onTick`; the 1.21 Win32
   message path is not ported.
 - The settings screen is not ported yet; the Right Shift binding does nothing for now.
+
+## 2026-12-06 — rainyyyz (first in-game fixes)
+
+- `supportingBlockPos` now looks at the footprint before the last horizontal move, like Yarn. The opener no longer
+  aims at an air block after landing at the end of the runway.
+- Turns now keep `rotationYawHead` with the yaw, because the 1.8.9 crosshair ray follows the head yaw. The first
+  Classic use after the opening flat now hits its face.
+- Added dev-client traces (`FindTrace`, `RunTrace`), off outside `runDevClient`.
+- Tested in a dev client (creative, superflat): opening 4b flat followed by 50 chained speed tellies.
