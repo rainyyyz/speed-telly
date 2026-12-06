@@ -292,7 +292,7 @@ public final class SprintBridge {
         MinecraftClient client = MinecraftClient.getInstance();
         inputReady = false;
         boolean wasPlacing = CYCLE.backward();
-        if (runner != null) RunTrace.tick(CYCLE.stage().toString(), String.valueOf(setupStep), runner);
+        if (runner != null) RunTrace.tick(CYCLE.stage().toString(), String.valueOf(setupStep), runner, activate.isKeyDown());
         beforePick(client);
         if (held() && flatJump && CYCLE.backward()) {
             if (!wasPlacing && flatLine == null) {
@@ -2010,6 +2010,7 @@ public final class SprintBridge {
                 abandonOpeningLedge("No usable block stack");
                 return RunTrace.no("beforeInput:2006");
             }
+            RunTrace.noBlocks(changeBlocks, runner.getInventory(), placed.size());
             turnForward();
             CYCLE.stop();
             return RunTrace.no("beforeInput:2010");

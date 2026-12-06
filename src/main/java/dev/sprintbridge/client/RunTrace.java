@@ -14,16 +14,16 @@ final class RunTrace {
 
     private RunTrace() {}
 
-    static void tick(String stage, String step, ClientPlayerEntity p) {
+    static void tick(String stage, String step, ClientPlayerEntity p, boolean mainHeld) {
         if (!ENABLED || p == null) return;
         GameSettings o = Minecraft.getMinecraft().gameSettings;
         Optional<BlockPos> support = p.supportingBlockPos();
         SpeedTellyMod.LOG.info(String.format(Locale.ROOT,
-                "[run] %s/%s pos=%.3f,%.3f,%.3f v=%.3f,%.3f,%.3f ground=%s support=%s step=%s under=%s yaw=%.1f pitch=%.1f keys=%s%s%s%s%s%s",
+                "[run] %s/%s pos=%.3f,%.3f,%.3f v=%.3f,%.3f,%.3f ground=%s support=%s step=%s under=%s yaw=%.1f pitch=%.1f keys=%s%s%s%s%s%s%s",
                 stage, step, p.getX(), p.getY(), p.getZ(), p.getVelocity().x, p.getVelocity().y, p.getVelocity().z,
                 p.isOnGround(), support.isPresent() ? support.get() : "none", p.getSteppingPos(), under(p), p.getYaw(), p.getPitch(),
                 o.keyBindForward.isKeyDown() ? "W" : "", o.keyBindLeft.isKeyDown() ? "A" : "", o.keyBindBack.isKeyDown() ? "S" : "",
-                o.keyBindRight.isKeyDown() ? "D" : "", o.keyBindJump.isKeyDown() ? "J" : "", o.keyBindSprint.isKeyDown() ? "R" : ""));
+                o.keyBindRight.isKeyDown() ? "D" : "", o.keyBindJump.isKeyDown() ? "J" : "", o.keyBindSprint.isKeyDown() ? "R" : "", mainHeld ? " B" : ""));
     }
 
     /** Who ended the run: the first two callers outside this class and clear(). */
@@ -100,5 +100,19 @@ final class RunTrace {
         }
         SpeedTellyMod.LOG.info("[run] crosshair target={} {} hit={}", target == null ? "none" : target.anchor(),
                 target == null ? "" : target.side(), seen);
+    }
+
+    /** The run stopped for want of a usable block stack: show the hotbar. */
+    static void noBlocks(boolean switcher, dev.sprintbridge.client.compat.PlayerInventory inventory, int placed) {
+        if (!ENABLED) return;
+        StringBuilder bar = new StringBuilder();
+        for (int i = 0; i < dev.sprintbridge.client.compat.PlayerInventory.getHotbarSize(); i++) {
+            dev.sprintbridge.client.compat.ItemStack stack = inventory.getStack(i);
+            if (i > 0) bar.append(' ');
+            bar.append(i == inventory.getSelectedSlot() ? "[" : "").append(i).append(':')
+                    .append(stack.isEmpty() ? "-" : (stack.isBlockItem() ? "block" : "item") + "x" + stack.getCount())
+                    .append(i == inventory.getSelectedSlot() ? "]" : "");
+        }
+        SpeedTellyMod.LOG.info("[run] stopped: no usable block stack, switcher={} placed={} hotbar={}", switcher, placed, bar);
     }
 }
