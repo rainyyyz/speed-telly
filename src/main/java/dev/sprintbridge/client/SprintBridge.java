@@ -2022,6 +2022,7 @@ public final class SprintBridge {
                         : crosshair != null && crosshair.getType() == HitResult.Type.ENTITY ? "Entity under crosshair"
                         : hit == null ? "Crosshair missed the block"
                         : targetFace.anchor().equals(hit.getBlockPos()) ? "Crosshair hit the wrong face" : "Crosshair hit a different block";
+                RunTrace.crosshair(targetFace, crosshair);
                 if (flatLine == null && !sweep.active() && placed.isEmpty() && targetFace != null) abandonOpeningLedge(reason);
                 else noteOpeningIssue(reason);
             }
