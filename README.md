@@ -10,7 +10,7 @@ The original Fabric 1.21.11 version is on the `main` branch.
 | Security guardian | aliaggah |
 | Forge 1.8.9 port | rainyyyz |
 
-**Status:** the opening 4b flat and chained speed tellies work in a dev client. Starting right at the edge and an occasional flat miss still need work.
+**Status:** the opening 4b flat, chained speed tellies and the settings screens work in a dev client (creative). Not yet tested in survival or on a server.
 
 This mod jumps, turns and places blocks for you. Most servers forbid that, so check the rules of the server you play on; using it there can get you banned.
 
