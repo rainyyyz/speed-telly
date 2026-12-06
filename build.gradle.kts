@@ -29,6 +29,7 @@ loom {
     launchConfigs {
         "client" {
             property("mixin.debug", "true")
+            property("sprintbridge.debugHooks", "true")
             arg("--tweakClass", "org.spongepowered.asm.launch.MixinTweaker")
         }
     }
@@ -120,3 +121,25 @@ tasks.shadowJar {
 }
 
 tasks.assemble.get().dependsOn(tasks.remapJar)
+
+// Loom 0.10's runClient task fails Gradle 8 task validation ("property 'main' is missing an
+// input or output annotation"). This task starts the same dev launcher with the launch.cfg
+// Loom writes, so the client can be run from the command line: .\gradlew.bat runDevClient
+tasks.register<JavaExec>("runDevClient") {
+    group = "minecraft"
+    description = "Starts the Minecraft 1.8.9 dev client with this mod."
+    dependsOn(tasks.named("downloadAssets"), tasks.named("classes"))
+    mainClass.set("net.fabricmc.devlaunchinjector.Main")
+    classpath = sourceSets.main.get().runtimeClasspath
+    workingDir = file("run")
+    javaLauncher.set(javaToolchains.launcherFor {
+        languageVersion.set(JavaLanguageVersion.of(8))
+        vendor.set(JvmVendorSpec.ADOPTIUM)
+    })
+    jvmArgs(
+        "-Dfabric.dli.config=${file(".gradle/loom-cache/launch.cfg").absolutePath}",
+        "-Dfabric.dli.env=client",
+        "-Dfabric.dli.main=net.minecraft.launchwrapper.Launch",
+    )
+    doFirst { workingDir.mkdirs() }
+}

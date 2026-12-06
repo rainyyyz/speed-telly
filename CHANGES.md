@@ -11,3 +11,12 @@ The original Fabric 1.21.11 code is on the `main` branch.
 - Removed the credits screen (Up Arrow), its signed artwork, the Nunito font and the release verification files.
 - Replaced WARNING.md and TERMS.md (which describe the Up Arrow credits screen) with a short warning and credits table in the README.
 - Converted the language file to the 1.8.9 `.lang` format.
+
+## 2026-12-06 — rainyyyz (hooks)
+
+- Added Forge 1.8.9 hooks with the same entry points and order as the original:
+  `Minecraft.runTick` start / after `sendClickBlockToController` / end, `KeyBinding.isKeyDown`,
+  and `EntityRenderer.updateCameraAndRender` (mouse look and per-frame sampling).
+- Added `SprintBridge` with the keybindings, preferences and run arming. The bridging logic itself is not ported yet.
+- Added `HookTrace`, a dev-only log of the hook order (`-Dsprintbridge.debugHooks=true`, on in the dev client).
+- Added the `runDevClient` Gradle task, because Loom 0.10's `runClient` fails Gradle 8 task validation.

@@ -10,7 +10,7 @@ The original Fabric 1.21.11 version is on the `main` branch.
 | Security guardian | aliaggah |
 | Forge 1.8.9 port | rainyyyz |
 
-**Status:** build setup and core logic only. The bridging itself is not ported yet.
+**Status:** build, core logic, keybindings and game hooks. The bridging itself is not ported yet.
 
 This mod jumps, turns and places blocks for you. Most servers forbid that, so check the rules of the server you play on; using it there can get you banned.
 
@@ -21,7 +21,7 @@ Needs a JDK 17 or 21 to run Gradle (Gradle downloads JDK 8 for compiling by itse
 - Windows PowerShell: `.\gradlew.bat build`
 - Linux or macOS: `./gradlew build`
 
-The mod is written to `build/libs/`. To start a dev client: `.\gradlew.bat runClient`.
+The mod is written to `build/libs/`. To start a dev client: `.\gradlew.bat runDevClient`.
 
 ## License
 
