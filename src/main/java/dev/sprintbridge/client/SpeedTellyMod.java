@@ -17,6 +17,6 @@ public final class SpeedTellyMod {
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
         SprintBridge.init(event.getModConfigurationDirectory());
-        LOG.info("Speed Telly (Forge 1.8.9 port) loaded. Hooks are wired; bridging is not ported yet.");
+        LOG.info("Speed Telly (Forge 1.8.9 port) loaded.");
     }
 }

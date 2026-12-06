@@ -1,0 +1,74 @@
+package dev.sprintbridge.client;
+
+import dev.sprintbridge.client.compat.BlockPos;
+import dev.sprintbridge.client.compat.ClientPlayerEntity;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.settings.GameSettings;
+
+import java.util.Locale;
+import java.util.Optional;
+
+/** Development per-tick trace of an opener run (on with -Dsprintbridge.debugHooks=true). */
+final class RunTrace {
+    private static final boolean ENABLED = Boolean.getBoolean("sprintbridge.debugHooks");
+
+    private RunTrace() {}
+
+    static void tick(String stage, String step, ClientPlayerEntity p) {
+        if (!ENABLED || p == null) return;
+        GameSettings o = Minecraft.getMinecraft().gameSettings;
+        Optional<BlockPos> support = p.supportingBlockPos();
+        SpeedTellyMod.LOG.info(String.format(Locale.ROOT,
+                "[run] %s/%s pos=%.3f,%.3f,%.3f v=%.3f,%.3f,%.3f ground=%s support=%s step=%s yaw=%.1f pitch=%.1f keys=%s%s%s%s%s%s",
+                stage, step, p.getX(), p.getY(), p.getZ(), p.getVelocity().x, p.getVelocity().y, p.getVelocity().z,
+                p.isOnGround(), support.isPresent() ? support.get() : "none", p.getSteppingPos(), p.getYaw(), p.getPitch(),
+                o.keyBindForward.isKeyDown() ? "W" : "", o.keyBindLeft.isKeyDown() ? "A" : "", o.keyBindBack.isKeyDown() ? "S" : "",
+                o.keyBindRight.isKeyDown() ? "D" : "", o.keyBindJump.isKeyDown() ? "J" : "", o.keyBindSprint.isKeyDown() ? "R" : ""));
+    }
+
+    /** Who ended the run: the first two callers outside this class and clear(). */
+    static void cleared(String stage, int placed, boolean mainHeld, String useIssue, String clickBlocker) {
+        if (!ENABLED) return;
+        StackTraceElement[] stack = new Throwable().getStackTrace();
+        StringBuilder callers = new StringBuilder();
+        int shown = 0;
+        for (StackTraceElement e : stack) {
+            if (e.getClassName().equals(RunTrace.class.getName()) || "clear".equals(e.getMethodName())) continue;
+            if (shown++ == 2) break;
+            callers.append(e.getMethodName()).append(':').append(e.getLineNumber()).append(' ');
+        }
+        SpeedTellyMod.LOG.info("[run] cleared at {} placed={} mainHeld={} useIssue={} clickBlocker={} by {}", stage, placed, mainHeld,
+                useIssue, clickBlocker, callers.toString().trim());
+    }
+
+    static void issue(String reason, int placed, String stage) {
+        if (ENABLED) SpeedTellyMod.LOG.info("[run] issue at {} placed={}: {}", stage, placed, reason);
+    }
+
+    private static boolean watching;
+
+    /** Start watching the first Classic use around its planned contact tick. */
+    static void watch(boolean on, long tick, long contact, boolean sweeping, boolean backward, boolean held) {
+        watching = ENABLED && on;
+        if (watching) SpeedTellyMod.LOG.info("[use] tick={} contact={} sweep={} backward={} held={}",
+                tick, contact, sweeping, backward, held);
+    }
+
+    /** Log where a watched first use stopped. Always returns false. */
+    static boolean no(String where) {
+        if (watching) SpeedTellyMod.LOG.info("[use]   -> {}", where);
+        return false;
+    }
+
+    /** At a watched first use: the planned face against the real crosshair. */
+    static void aim(String target, dev.sprintbridge.client.compat.HitResult crosshair, ClientPlayerEntity p) {
+        if (!watching) return;
+        String hit = crosshair == null ? "null" : crosshair.getType() + " at " + crosshair.getPos();
+        if (crosshair instanceof dev.sprintbridge.client.compat.BlockHitResult) {
+            dev.sprintbridge.client.compat.BlockHitResult b = (dev.sprintbridge.client.compat.BlockHitResult) crosshair;
+            hit += " block=" + b.getBlockPos() + " side=" + b.getSide();
+        }
+        SpeedTellyMod.LOG.info(String.format(Locale.ROOT, "[use]   target=%s crosshair=%s eye=%s yaw=%.2f pitch=%.2f v=%s ground=%s",
+                target, hit, p.getEyePos(), p.getYaw(), p.getPitch(), p.getVelocity(), p.isOnGround()));
+    }
+}

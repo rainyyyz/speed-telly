@@ -385,6 +385,7 @@ final class OpeningLedge {
         double reach = player.getBlockInteractionRange();
         Angles best = null;
         double bestScore = Double.POSITIVE_INFINITY;
+        FindTrace trace = FindTrace.start(ledge, outward, eye, backYaw, live, reach, shape);
         for (Box box : shape.getBoundingBoxes()) {
             double plane = outward.getDirection() == Direction.AxisDirection.POSITIVE
                     ? box.getMax(outward.getAxis()) : box.getMin(outward.getAxis());
@@ -400,18 +401,20 @@ final class OpeningLedge {
                     Vec3d target = new Vec3d(ledge.getX() + (xNormal ? plane : width), ledge.getY() + height,
                             ledge.getZ() + (xNormal ? width : plane));
                     Vec3d delta = target.subtract(eye);
-                    if (delta.lengthSquared() > reach * reach) continue;
+                    if (delta.lengthSquared() > reach * reach) { trace.tooFar(target); continue; }
                     float yaw = (float) Math.toDegrees(Math.atan2(-delta.x, delta.z));
                     double score = Math.abs(MathHelper.wrapDegrees(yaw - backYaw)) + Math.abs(fraction - preferredHeight) * 0.01;
                     if (score >= bestScore) continue;
                     BlockHitResult hit = world.raycast(eye, eye.add(delta.normalize().multiply(reach)));
-                    if (!face.matches(hit) || hit.getPos().squaredDistanceTo(target) > 1.0e-6
-                            || !placeable(player, hit, live)) continue;
+                    if (!face.matches(hit)) { trace.wrongFace(target, hit); continue; }
+                    if (hit.getPos().squaredDistanceTo(target) > 1.0e-6) { trace.offTarget(target, hit); continue; }
+                    if (!placeable(player, hit, live)) { trace.notPlaceable(target, hit, Placement.destination(world, hit)); continue; }
                     bestScore = score;
                     best = new Angles(yaw, (float) Math.toDegrees(Math.atan2(-delta.y, delta.horizontalLength())));
                 }
             }
         }
+        if (best == null) trace.report();
         return best;
     }
 

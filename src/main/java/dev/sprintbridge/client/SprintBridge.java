@@ -292,6 +292,7 @@ public final class SprintBridge {
         MinecraftClient client = MinecraftClient.getInstance();
         inputReady = false;
         boolean wasPlacing = CYCLE.backward();
+        if (runner != null) RunTrace.tick(CYCLE.stage().toString(), String.valueOf(setupStep), runner);
         beforePick(client);
         if (held() && flatJump && CYCLE.backward()) {
             if (!wasPlacing && flatLine == null) {
@@ -322,11 +323,14 @@ public final class SprintBridge {
         UseClick.release(client);
         if (flatJump || missStart >= 0 || lastUseTick == clientTick) return;
         candidate = null;
+        RunTrace.watch(ordinarySpeed && placed.isEmpty() && speedEntryContact > 0 && tickSample >= speedEntryContact - STEP,
+                tickSample, speedEntryContact, sweep.active(), CYCLE.backward(), held());
         if (!held() || !CYCLE.backward() || client.player().isUsingItem() || client.getOverlay() != null
-                || client.options().keyBindUseItem.isKeyDown()) return;
+                || client.options().keyBindUseItem.isKeyDown()) { RunTrace.no("queueUse gate"); return; }
         client.updateCrosshairTarget();
         if (!beforeInput(client)) return;
-        if (!UseClick.press(client)) candidate = null;
+        if (!UseClick.press(client)) { RunTrace.no("UseClick: " + UseClick.lastBlocker()); candidate = null; }
+        else RunTrace.no("pressed");
     }
 
     /** After sendClickBlockToController, before the world ticks. */
@@ -542,6 +546,7 @@ public final class SprintBridge {
     }
 
     private static void noteOpeningIssue(String reason) {
+        RunTrace.issue(reason, placed.size(), CYCLE.stage().toString());
         if (openingLedge != null && openingUseIssue == null) openingUseIssue = reason;
     }
 
@@ -582,6 +587,8 @@ public final class SprintBridge {
     }
 
     private static void clear() {
+        if (runner != null) RunTrace.cleared(CYCLE.stage().toString(), placed.size(), activate != null && activate.isKeyDown(),
+                openingUseIssue, UseClick.lastBlocker());
         missThisSegment = false;
         missStart = -1;
         if (runner != null && lastOpenerResult == null) {
@@ -1981,29 +1988,29 @@ public final class SprintBridge {
 
     private static boolean beforeInput(MinecraftClient client) {
         candidate = null;
-        if (!held() || !CYCLE.backward() || missStart >= 0) return false;
+        if (!held() || !CYCLE.backward() || missStart >= 0) return RunTrace.no("beforeInput:1988");
         if (ordinarySpeed && placed.isEmpty()) {
-            if (tickSample < speedEntryContact) return false;
+            if (tickSample < speedEntryContact) return RunTrace.no("beforeInput:1990");
             if (tickSample > speedEntryContact) {
                 // If the first use was interrupted, its planned face and eye
                 // position are no longer valid. Give control back to the player.
                 clear();
                 waitForRelease = true;
-                return false;
+                return RunTrace.no("beforeInput:1996");
             }
         }
-        if (!flatJump && !usedGain && !flatSpeed && placed.isEmpty() && sweep.active()) return false;
-        if (lastUseTick == clientTick) return false;
-        if (placed.size() >= 5 && !usedGain && !unbraked.isKeyDown()) return false;
+        if (!flatJump && !usedGain && !flatSpeed && placed.isEmpty() && sweep.active()) return RunTrace.no("beforeInput:1999");
+        if (lastUseTick == clientTick) return RunTrace.no("beforeInput:2000");
+        if (placed.size() >= 5 && !usedGain && !unbraked.isKeyDown()) return RunTrace.no("beforeInput:2001");
         if ((changeBlocks && !blockStacks.update(runner.getInventory(), clientTick))
                 || !runner.getMainHandStack().isBlockItem()) {
             if (openingLedge != null) {
                 abandonOpeningLedge("No usable block stack");
-                return false;
+                return RunTrace.no("beforeInput:2006");
             }
             turnForward();
             CYCLE.stop();
-            return false;
+            return RunTrace.no("beforeInput:2010");
         }
 
         HitResult crosshair = client.crosshairTarget();
@@ -2018,42 +2025,43 @@ public final class SprintBridge {
                 if (flatLine == null && !sweep.active() && placed.isEmpty() && targetFace != null) abandonOpeningLedge(reason);
                 else noteOpeningIssue(reason);
             }
-            return false;
+            RunTrace.aim(targetFace == null ? "none" : targetFace.anchor() + " " + targetFace.side(), crosshair, runner);
+            return RunTrace.no("beforeInput:2025");
         }
         if (openingLedge != null && placed.isEmpty() && !openingLedge.placeable(runner, hit, true)) {
             if (flatLine == null && !sweep.active()) abandonOpeningLedge("Block cannot attach here");
             else noteOpeningIssue("Block cannot attach here");
-            return false;
+            return RunTrace.no("beforeInput:2030");
         }
         if (pendingTap != null && (hit == null || !hit.getBlockPos().equals(pendingTap.hit().getBlockPos())
                 || hit.getSide() != pendingTap.hit().getSide())) {
             if (!sweep.active()) finishTap(false);
-            return false;
+            return RunTrace.no("beforeInput:2035");
         }
         if (firstClick) {
-            if (sweep.active()) return false;
+            if (sweep.active()) return RunTrace.no("beforeInput:2038");
             firstClick = false;
             // Vanilla's actual camera ray must agree with the side and lower half we aimed at.
             if (hit == null || !firstFace.equals(hit.getBlockPos()) || firstSide != hit.getSide()
                     || hit.getPos().y - firstFace.getY() >= 0.5) {
                 turnForward();
                 CYCLE.stop();
-                return false;
+                return RunTrace.no("beforeInput:2045");
             }
         }
         if (shapedSpeed && placed.size() == 4 && targetFace != null && runner.getBoundingBox().intersects(
-                new Box(targetFace.destination()))) return false;
-        if (hit == null) return false;
+                new Box(targetFace.destination()))) return RunTrace.no("beforeInput:2049");
+        if (hit == null) return RunTrace.no("beforeInput:2050");
         candidate = Placement.destination(world, hit).toImmutable();
         if ((flatJump || shapedSpeed) && !candidate.equals(targetFace.destination())) {
             noteOpeningIssue("Item targets a different block");
             candidate = null;
-            return false;
+            return RunTrace.no("beforeInput:2055");
         }
         if (missThisSegment) {
             candidate = null;
             beginMiss();
-            return false;
+            return RunTrace.no("beforeInput:2060");
         }
         beforeUse = world.getBlockState(candidate);
         lastUseTick = clientTick;
